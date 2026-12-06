@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests -t .
+python3 -B -m psbt2_field_check samples/v2-minimal.hex >/dev/null
+python3 -B -m psbt2_field_check samples/v2-all-flags.hex >/dev/null
+python3 -B -m psbt2_field_check samples/v2-clean.b64 >/dev/null
+python3 -B -m psbt2_field_check samples/v0-global-only.hex >/dev/null
+python3 -B -m psbt2_field_check --json samples/v2-clean.b64 >/dev/null
+status=0
+python3 -B -m psbt2_field_check samples/v2-locktime-conflict.hex >/dev/null || status=$?
+[ "$status" -eq 1 ]
+status=0
+python3 -B -m psbt2_field_check samples/bad-magic.hex >/dev/null || status=$?
+[ "$status" -eq 2 ]
